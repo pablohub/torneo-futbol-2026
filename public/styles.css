@@ -1,0 +1,12 @@
+body.read-only .admin-only {
+  display: none !important;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}

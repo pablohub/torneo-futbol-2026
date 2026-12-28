@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Torneo de Fútbol</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-14">
+
+  <!-- Pantalla de Sin Acceso (token inválido) -->
+  <div id="accessDeniedScreen" class="hidden fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
+    <div class="max-w-sm w-full bg-slate-900 border border-rose-500/40 rounded-2xl p-6 text-center space-y-3 shadow-2xl">
+      <div class="text-4xl">⛔</div>
+      <h2 class="text-lg font-bold text-rose-400">Sin acceso</h2>
+      <p class="text-xs text-slate-400">
+        El token ingresado en la URL no es válido. Verifica el enlace o entra en modo espectador.
+      </p>
+      <a href="/" class="inline-block mt-2 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+        Ver marcador en vivo
+      </a>
+    </div>
+  </div>
+
+  <!-- Barra superior -->
+  <header class="sticky top-0 z-20 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight text-emerald-400">⚽ Torneo de Fútbol</h1>
+        <p id="modeBadge" class="text-xs text-slate-400">Modo Organizador (Edición activa)</p>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="openPodiumModalBtn" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 border border-amber-500/40 transition">
+          🏅 Podio
+        </button>
+        <button id="openTeamsModalBtn" class="admin-only px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+          👥 Equipos
+        </button>
+        <button id="shareWhatsappBtn" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+          📲 WA
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-6">
+
+    <!-- Consola del partido activo (Primera plana) -->
+    <section id="activeMatchSection" class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span id="activeMatchMeta" class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">P1 · 20:00 - 20:14</span>
+          <span id="activeMatchStatus" class="ml-2 text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Pendiente</span>
+        </div>
+        <div class="flex items-center gap-2 admin-only">
+          <button id="openMatchesModalBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+            🔄 Cambiar partido
+          </button>
+          <button id="resetActiveMatchBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-300 hover:bg-rose-950/50 border border-rose-500/30 transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Marcador apilado (legible en móvil) -->
+      <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-stretch sm:items-center gap-3 py-2">
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between sm:flex-col sm:text-center gap-2">
+          <div class="min-w-0">
+            <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Local</span>
+            <span id="activeHomeName" class="block font-bold text-base sm:text-lg break-words text-white">Team 1</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="homeMinusBtn" class="match-score-btn admin-only w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-lg">−</button>
+            <span id="activeHomeGoals" class="w-8 text-center text-2xl font-mono font-extrabold text-emerald-400">0</span>
+            <button id="homePlusBtn" class="match-score-btn admin-only w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg">+</button>
+          </div>
+        </div>
+
+        <div class="hidden sm:flex flex-col items-center justify-center px-1 text-slate-500 font-mono font-bold text-xl">
+          VS
+        </div>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between sm:flex-col sm:text-center gap-2">
+          <div class="min-w-0">
+            <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Visita</span>
+            <span id="activeAwayName" class="block font-bold text-base sm:text-lg break-words text-white">Team 2</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="awayMinusBtn" class="match-score-btn admin-only w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-lg">−</button>
+            <span id="activeAwayGoals" class="w-8 text-center text-2xl font-mono font-extrabold text-emerald-400">0</span>
+            <button id="awayPlusBtn" class="match-score-btn admin-only w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-lg">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cronómetro condicionado al partido activo -->
+      <div id="timerBox" class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="text-center sm:text-left">
+          <p id="timerPhaseLabel" class="text-xs uppercase tracking-wider font-semibold text-amber-400">Fase: Partido</p>
+          <div id="timerDisplay" class="text-5xl font-mono font-extrabold tabular-nums text-white">14:00</div>
+        </div>
+        <div class="flex flex-wrap justify-center sm:justify-end gap-2 admin-only">
+          <button id="timerToggleBtn" class="px-4 py-2.5 rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+            Iniciar
+          </button>
+          <button id="timerResetPhaseBtn" class="px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+            Reiniciar fase
+          </button>
+          <button id="timerSkipBreakBtn" class="hidden px-3 py-2.5 rounded-xl text-sm font-medium bg-amber-600/20 text-amber-300 hover:bg-amber-600/30 border border-amber-500/30 transition">
+            Saltar cambio
+          </button>
+        </div>
+      </div>
+
+      <!-- Acciones de cierre / reapertura -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 admin-only">
+        <p id="lockNotice" class="text-xs text-slate-400">Edición habilitada mientras el partido no esté finalizado.</p>
+        <div class="flex gap-2">
+          <button id="reopenMatchBtn" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-600/20 text-amber-300 hover:bg-amber-600/30 border border-amber-500/30 transition">
+            🔓 Reabrir partido
+          </button>
+          <button id="finalizeMatchBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+            ✅ Finalizar partido y pasar a cambio
+          </button>
+        </div>
+      </div>
+
+      <!-- Penales dentro del primer cuadro (solo en Gran Final empatada) -->
+      <div id="activeShootoutBox" class="hidden pt-4 border-t border-amber-500/30 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p id="activeShootoutTitle" class="text-xs font-semibold text-amber-300">
+            ⚽ Empate · Tanda de 3 penales (0 - 0)
+          </p>
+          <span id="activeShootoutBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200">
+            En curso
+          </span>
+        </div>
+
+        <div class="space-y-2">
+          <div class="bg-slate-950 rounded-xl p-3 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center justify-between sm:justify-start gap-3">
+              <span id="shootoutHomeName" class="text-sm font-semibold text-amber-100">1º Team 1</span>
+              <div id="shootoutHomeDots" class="flex items-center gap-1"></div>
+            </div>
+            <div class="flex items-center justify-end gap-1.5 admin-only">
+              <button id="shootoutHomeGoalBtn" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">⚽ Gol</button>
+              <button id="shootoutHomeMissBtn" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">✕ Falló</button>
+              <button id="shootoutHomeUndoBtn" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs">↶</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950 rounded-xl p-3 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center justify-between sm:justify-start gap-3">
+              <span id="shootoutAwayName" class="text-sm font-semibold text-amber-100">2º Team 2</span>
+              <div id="shootoutAwayDots" class="flex items-center gap-1"></div>
+            </div>
+            <div class="flex items-center justify-end gap-1.5 admin-only">
+              <button id="shootoutAwayGoalBtn" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">⚽ Gol</button>
+              <button id="shootoutAwayMissBtn" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">✕ Falló</button>
+              <button id="shootoutAwayUndoBtn" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs">↶</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-2 admin-only">
+          <button id="shootoutResetBtn" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300">Reset penales</button>
+          <button id="shootoutReopenBtn" class="hidden text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-amber-300 font-semibold">🔓 Reabrir penales</button>
+          <button id="shootoutFinalizeBtn" class="text-xs px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold">🏁 Proclamar ganador por penales</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabla de posiciones -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Tabla de Posiciones</h2>
+        <span class="text-[11px] text-slate-400">Pts · DG · GF · Enfrent. directo</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead>
+            <tr class="text-xs text-slate-400 border-b border-slate-800">
+              <th class="py-2 pr-2">#</th>
+              <th class="py-2">Equipo</th>
+              <th class="py-2 text-center">PJ</th>
+              <th class="py-2 text-center">G</th>
+              <th class="py-2 text-center">E</th>
+              <th class="py-2 text-center">P</th>
+              <th class="py-2 text-center">GF</th>
+              <th class="py-2 text-center">GC</th>
+              <th class="py-2 text-center">DG</th>
+              <th class="py-2 text-center font-bold text-emerald-400">PTS</th>
+            </tr>
+          </thead>
+          <tbody id="standingsBody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Gran Final (oculta hasta su etapa) -->
+    <section id="finalSection" class="hidden bg-gradient-to-br from-amber-950/50 to-slate-900 border border-amber-500/40 rounded-2xl p-4 shadow-lg">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-base font-bold text-amber-400">🏆 Gran Final</h2>
+          <p class="text-xs text-slate-400">21:36 - 21:50 · 1º Tabla vs 2º Tabla</p>
+        </div>
+        <button id="resetFinalBtn" class="admin-only text-xs text-amber-300/80 hover:text-amber-200 underline">
+          Reset Final
+        </button>
+      </div>
+      <div id="finalContainer"></div>
+    </section>
+
+    <!-- Administración -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 admin-only">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Administración y Reinicio</h2>
+      <div class="flex flex-wrap gap-2">
+        <button id="resetScoresBtn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-amber-600/20 text-amber-300 hover:bg-amber-600/30 border border-amber-500/30 transition">
+          Reiniciar marcadores (mantener equipos)
+        </button>
+        <button id="exportJsonBtn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+          Exportar JSON
+        </button>
+        <button id="clearStorageBtn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-rose-600/20 text-rose-300 hover:bg-rose-600/30 border border-rose-500/30 transition">
+          Limpiar todo el localStorage
+        </button>
+      </div>
+      <p class="text-[11px] text-slate-500">
+        Si se corta la luz o la hora antes de definir la final, se suma el premio del 1º y 2º lugar y se divide en partes iguales entre los finalistas.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- Modal: Equipos -->
+  <div id="teamsModal" class="modal-backdrop hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Equipos inscritos</h3>
+        <button data-close-modal="teamsModal" class="text-slate-400 hover:text-white text-xl leading-none">×</button>
+      </div>
+      <div id="teamsInputs" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+        <div class="flex gap-2">
+          <button id="addTeamBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">
+            + Inscribir equipo
+          </button>
+          <button id="resetNamesBtn" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300">
+            Restaurar nombres
+          </button>
+        </div>
+        <button data-close-modal="teamsModal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-white">
+          Listo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Selector de Partido -->
+  <div id="matchesModal" class="modal-backdrop hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Seleccionar partido</h3>
+        <button data-close-modal="matchesModal" class="text-slate-400 hover:text-white text-xl leading-none">×</button>
+      </div>
+      <div id="matchesSelectorList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+      <div class="flex justify-between items-center pt-2 border-t border-slate-800">
+        <button id="regenerateFixtureBtn" class="text-xs text-emerald-400 hover:text-emerald-300 underline">
+          Regenerar todos contra todos
+        </button>
+        <button data-close-modal="matchesModal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-white">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Podio Final -->
+  <div id="podiumModal" class="modal-backdrop hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-amber-400">🏅 Podio y Posiciones Finales</h3>
+          <p id="podiumModalSubtitle" class="text-xs text-slate-400">Ganador proclamado</p>
+        </div>
+        <button data-close-modal="podiumModal" class="text-slate-400 hover:text-white text-xl leading-none">×</button>
+      </div>
+      <div id="podiumList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      <div class="flex justify-end pt-2 border-t border-slate-800">
+        <button data-close-modal="podiumModal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/standings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+{
+  "activeTarget": {
+    "type": "match",
+    "id": 1
+  },
+  "timerPhase": "match",
+  "timerRunning": false,
+  "timerRemaining": 840,
+  "timerUpdatedAt": 1798497105656,
+  "teams": [
+    {
+      "id": 1,
+      "name": "Team 1"
+    },
+    {
+      "id": 2,
+      "name": "Team 2"
+    },
+    {
+      "id": 3,
+      "name": "Team 3"
+    },
+    {
+      "id": 4,
+      "name": "Team 4"
+    }
+  ],
+  "matches": [
+    {
+      "id": 1,
+      "time": "20:00 - 20:14",
+      "homeId": 1,
+      "awayId": 2,
+      "homeGoals": 0,
+      "awayGoals": 0,
+      "played": false,
+      "finalized": false
+    },
+    {
+      "id": 2,
+      "time": "20:16 - 20:30",
+      "homeId": 3,
+      "awayId": 4,
+      "homeGoals": 0,
+      "awayGoals": 0,
+      "played": false,
+      "finalized": false
+    },
+    {
+      "id": 3,
+      "time": "20:32 - 20:46",
+      "homeId": 1,
+      "awayId": 3,
+      "homeGoals": 0,
+      "awayGoals": 0,
+      "played": false,
+      "finalized": false
+    },
+    {
+      "id": 4,
+      "time": "20:48 - 21:02",
+      "homeId": 2,
+      "awayId": 4,
+      "homeGoals": 0,
+      "awayGoals": 0,
+      "played": false,
+      "finalized": false
+    },
+    {
+      "id": 5,
+      "time": "21:04 - 21:18",
+      "homeId": 1,
+      "awayId": 4,
+      "homeGoals": 0,
+      "awayGoals": 0,
+      "played": false,
+      "finalized": false
+    },
+    {
+      "id": 6,
+      "time": "21:20 - 21:34",
+      "homeId": 2,
+      "awayId": 3,
+      "homeGoals": 0,
+      "awayGoals": 0,
+      "played": false,
+      "finalized": false
+    }
+  ],
+  "final": {
+    "homeGoals": 0,
+    "awayGoals": 0,
+    "played": false,
+    "finalized": false,
+    "shootoutOpen": false,
+    "shootoutFinalized": false,
+    "homeShots": [],
+    "awayShots": [],
+    "homePens": 0,
+    "awayPens": 0
+  }
+}
